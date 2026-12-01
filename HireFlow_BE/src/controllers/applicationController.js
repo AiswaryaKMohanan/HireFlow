@@ -192,3 +192,47 @@ export const updateApplication = async (req, res) => {
     data: application,
   });
 };
+
+ export const deleteApplication = async(req,res)=>{
+  try{
+const applicationId = Number(req.params);
+if(!Number.isInteger || id <=0){
+return res.status(400).json({
+  success: false,
+        message: 'Invalid application ID',
+})
+}
+  
+  const application = await prisma.application.findUnique({
+    where:{
+      id:applicationId
+    }
+  });
+
+
+  if(!application){
+    return res.status(404).json({
+      success: false,
+        message: 'Application not found',
+    })
+  }
+  await prisma.application.delete({
+      where: { id },
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Application deleted successfully',
+    });
+  }
+
+  catch(error){
+console.error('Delete application error:', error);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Internal server error',
+    });
+  }
+
+ }
