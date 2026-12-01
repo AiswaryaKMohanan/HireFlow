@@ -1,14 +1,8 @@
 import prisma from '../config/prisma.js';
 
 export const createCandidate = async (req, res) => {
-    const {
-        fullName,
-        email,
-        phone,
-        passportNo,
-        jobProfile,
-        recruiterId,
-    } = req.body || {};
+   const { fullName, email, phone, passportNo, jobProfile } = req.body;
+const recruiterId = req.user.userId;
 
     if (!fullName || !recruiterId) {
         return res.status(400).json({
@@ -17,18 +11,18 @@ export const createCandidate = async (req, res) => {
         });
     }
 
-    const recruiter = await prisma.user.findUnique({
-        where: {
-            id: Number(recruiterId),
-        },
-    });
+    // const recruiter = await prisma.user.findUnique({
+    //     where: {
+    //         id: Number(recruiterId),
+    //     },
+    // });
 
-    if (!recruiter || recruiter.role !== 'recruiter') {
-        return res.status(400).json({
-            success: false,
-            message: 'Valid recruiter not found',
-        });
-    }
+    // if (!recruiter || recruiter.role !== 'recruiter') {
+    //     return res.status(400).json({
+    //         success: false,
+    //         message: 'Valid recruiter not found',
+    //     });
+    // }
 
     const candidate = await prisma.candidate.create({
         data: {
@@ -49,19 +43,36 @@ export const createCandidate = async (req, res) => {
 };
 
 
-export const getCandidates = async (req, res) => {
-  const candidates = await prisma.candidate.findMany({
-    orderBy: {
-      createdAt: 'desc',
-    },
-  });
 
-  res.status(200).json({
-    success: true,
-    count: candidates.length,
-    data: candidates,
-  });
+export const getCandidates = async (req, res) => {
+  try {
+    const recruiterId = req.user.userId;
+
+    const candidates = await prisma.candidate.findMany({
+      where: {
+        recruiterId: recruiterId,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+
+    res.status(200).json({
+      success: true,
+      count: candidates.length,
+      data: candidates,
+    });
+
+  } catch (error) {
+    console.error('Get candidates error:', error);
+
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error',
+    });
+  }
 };
+
 
 
 export const getcandidateById = async(req,res)=>{
