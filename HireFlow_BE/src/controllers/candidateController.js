@@ -1,14 +1,8 @@
 import prisma from '../config/prisma.js';
 
 export const createCandidate = async (req, res) => {
-    const {
-        fullName,
-        email,
-        phone,
-        passportNo,
-        jobProfile,
-        recruiterId,
-    } = req.body || {};
+   const { fullName, email, phone, passportNo, jobProfile } = req.body;
+const recruiterId = req.user.userId;
 
     if (!fullName || !recruiterId) {
         return res.status(400).json({
@@ -17,18 +11,18 @@ export const createCandidate = async (req, res) => {
         });
     }
 
-    const recruiter = await prisma.user.findUnique({
-        where: {
-            id: Number(recruiterId),
-        },
-    });
+    // const recruiter = await prisma.user.findUnique({
+    //     where: {
+    //         id: Number(recruiterId),
+    //     },
+    // });
 
-    if (!recruiter || recruiter.role !== 'recruiter') {
-        return res.status(400).json({
-            success: false,
-            message: 'Valid recruiter not found',
-        });
-    }
+    // if (!recruiter || recruiter.role !== 'recruiter') {
+    //     return res.status(400).json({
+    //         success: false,
+    //         message: 'Valid recruiter not found',
+    //     });
+    // }
 
     const candidate = await prisma.candidate.create({
         data: {
@@ -49,41 +43,80 @@ export const createCandidate = async (req, res) => {
 };
 
 
-export const getCandidates = async (req, res) => {
-  const candidates = await prisma.candidate.findMany({
-    orderBy: {
-      createdAt: 'desc',
-    },
-  });
 
-  res.status(200).json({
-    success: true,
-    count: candidates.length,
-    data: candidates,
-  });
+export const getCandidates = async (req, res) => {
+  try {
+    const recruiterId = req.user.userId;
+
+    const candidates = await prisma.candidate.findMany({
+      where: {
+        recruiterId: recruiterId,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+
+    res.status(200).json({
+      success: true,
+      count: candidates.length,
+      data: candidates,
+    });
+
+  } catch (error) {
+    console.error('Get candidates error:', error);
+
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error',
+    });
+  }
 };
 
 
-export const getcandidateById = async(req,res)=>{
 
-const {id }= req.params;
-const candidate = await prisma.candidate.findUnique({
-    where:{
-        id :Number(id)
+
+export const getCandidateById = async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const recruiterId = req.user.userId;
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid candidate ID',
+      });
     }
-});
-if (!candidate) {
-    return res.status(404).json({
+
+    const candidate = await prisma.candidate.findFirst({
+      where: {
+        id: id,
+        recruiterId: recruiterId,
+      },
+    });
+
+    if (!candidate) {
+      return res.status(404).json({
+        success: false,
+        message: 'Candidate not found',
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: candidate,
+    });
+
+  } catch (error) {
+    console.error('Get candidate error:', error);
+
+    res.status(500).json({
       success: false,
-      message: 'Candidate not found',
+      message: 'Internal server error',
     });
   }
+};
 
-  res.status(200).json({
-    success: true,
-    data: candidate,
-  });
-}
 
 
 export const deleteCandidateById = async (req,res)=>{
