@@ -1,11 +1,11 @@
 import { Router } from "express";
-import { createCandidate, deleteCandidateById, getcandidateById, getCandidates, updateCandidate } from "../controllers/candidateController.js";
+import { createCandidate, deleteCandidateById, getCandidateById, getCandidates, updateCandidate,} from "../controllers/candidateController.js";
 
 const router = Router();
 
 router.post('/', createCandidate);
 router.get('/',getCandidates);
-router.get('/:id',getcandidateById);
+router.get('/:id',getCandidateById)
 router.delete('/:id', deleteCandidateById);
 router.put('/:id', updateCandidate);
 
