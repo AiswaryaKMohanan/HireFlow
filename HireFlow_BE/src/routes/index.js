@@ -6,7 +6,7 @@ import candidateRoute from '../routes/candidateRoute.js';
 import applicationRoutes from './applicationRoute.js';
 import authRoute from './authRoute.js';
 import {authenticateToken} from '../middlewares/middleware.js'
-
+import userRoutes from '../routes/useRoutes.js'
 const router = Router();
 
 router.get('/health', healthCheck);
@@ -17,4 +17,5 @@ router.use('/auth',authRoute);
 router.use('/candidates', authenticateToken, candidateRoute);
 router.use('/jobs', authenticateToken, jobRoutes);
 router.use('/applications', authenticateToken, applicationRoutes);
+router.use('/users', userRoutes);
 export default router;
