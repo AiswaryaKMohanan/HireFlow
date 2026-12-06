@@ -1,48 +1,78 @@
 import prisma from '../config/prisma.js';
 
-export const createCandidate = async (req, res) => {
-   const { fullName, email, phone, passportNo, jobProfile } = req.body;
-const recruiterId = req.user.userId;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (!fullName || !recruiterId) {
-        return res.status(400).json({
-            success: false,
-            message: 'Full name and recruiterId are required',
-        });
-    }
-
-    // const recruiter = await prisma.user.findUnique({
-    //     where: {
-    //         id: Number(recruiterId),
-    //     },
-    // });
-
-    // if (!recruiter || recruiter.role !== 'recruiter') {
-    //     return res.status(400).json({
-    //         success: false,
-    //         message: 'Valid recruiter not found',
-    //     });
-    // }
-
-    const candidate = await prisma.candidate.create({
-        data: {
-            fullName,
-            email,
-            phone,
-            passportNo,
-            jobProfile,
-            recruiterId: recruiter.id,
-        },
-    });
-
-    return res.status(201).json({
-        success: true,
-        message: 'Candidate created successfully',
-        data: candidate,
-    });
+const parseId = (value) => {
+  const id = Number(value);
+  return Number.isInteger(id) && id > 0 ? id : null;
 };
 
+// Returns an error message if the email is invalid, otherwise null.
+// `null` / undefined are allowed because email is optional.
+const validateEmail = (email) => {
+  if (email === undefined || email === null) return null;
+  if (typeof email !== 'string' || !EMAIL_REGEX.test(email.trim())) {
+    return 'Invalid email address';
+  }
+  return null;
+};
 
+// Checks whether another candidate already uses this email (case-insensitive)
+const isEmailTaken = async (email, excludeId) => {
+  const existing = await prisma.candidate.findFirst({
+    where: {
+      email: { equals: email, mode: 'insensitive' },
+      ...(excludeId && { id: { not: excludeId } }),
+    },
+  });
+  return Boolean(existing);
+};
+
+export const createCandidate = async (req, res) => {
+  const { fullName, email, phone, passportNo, jobProfile } = req.body || {};
+  const recruiterId = req.user.userId;
+
+  if (typeof fullName !== 'string' || !fullName.trim()) {
+    return res.status(400).json({
+      success: false,
+      message: 'Full name is required',
+    });
+  }
+
+  const emailError = validateEmail(email);
+  if (emailError) {
+    return res.status(400).json({
+      success: false,
+      message: emailError,
+    });
+  }
+
+  const normalizedEmail = email ? email.trim().toLowerCase() : email;
+
+  if (normalizedEmail && (await isEmailTaken(normalizedEmail))) {
+    return res.status(409).json({
+      success: false,
+      message: 'A candidate with this email already exists',
+    });
+  }
+
+  const candidate = await prisma.candidate.create({
+    data: {
+      fullName: fullName.trim(),
+      email: normalizedEmail,
+      phone,
+      passportNo,
+      jobProfile,
+      recruiterId,
+    },
+  });
+
+  return res.status(201).json({
+    success: true,
+    message: 'Candidate created successfully',
+    data: candidate,
+  });
+};
 
 export const getCandidates = async (req, res) => {
   try {
@@ -62,7 +92,6 @@ export const getCandidates = async (req, res) => {
       count: candidates.length,
       data: candidates,
     });
-
   } catch (error) {
     console.error('Get candidates error:', error);
 
@@ -73,15 +102,12 @@ export const getCandidates = async (req, res) => {
   }
 };
 
-
-
-
 export const getCandidateById = async (req, res) => {
   try {
-    const id = Number(req.params.id);
+    const id = parseId(req.params.id);
     const recruiterId = req.user.userId;
 
-    if (!Number.isInteger(id) || id <= 0) {
+    if (!id) {
       return res.status(400).json({
         success: false,
         message: 'Invalid candidate ID',
@@ -106,7 +132,6 @@ export const getCandidateById = async (req, res) => {
       success: true,
       data: candidate,
     });
-
   } catch (error) {
     console.error('Get candidate error:', error);
 
@@ -117,25 +142,30 @@ export const getCandidateById = async (req, res) => {
   }
 };
 
+export const deleteCandidateById = async (req, res) => {
+  const id = parseId(req.params.id);
 
-
-export const deleteCandidateById = async (req,res)=>{
-    const{id}=req.params
-    const candidate = await prisma.candidate.findUnique({
-        where:{
-            id:Number(id)
-        }
+  if (!id) {
+    return res.status(400).json({
+      success: false,
+      message: 'Invalid candidate ID',
     });
-    if (!candidate) {
+  }
+
+  // Only the owning recruiter can delete the candidate
+  const candidate = await prisma.candidate.findFirst({
+    where: { id, recruiterId: req.user.userId },
+  });
+
+  if (!candidate) {
     return res.status(404).json({
       success: false,
       message: 'Candidate not found',
     });
   }
+
   await prisma.candidate.delete({
-    where: {
-      id: Number(id),
-    },
+    where: { id },
   });
 
   res.status(200).json({
@@ -144,25 +174,50 @@ export const deleteCandidateById = async (req,res)=>{
   });
 };
 
-
-
 export const updateCandidate = async (req, res) => {
-  const { id } = req.params;
+  const id = parseId(req.params.id);
 
-  const {
-    fullName,
-    email,
-    phone,
-    passportNo,
-    jobProfile,
-    stage,
-  } = req.body;
+  if (!id) {
+    return res.status(400).json({
+      success: false,
+      message: 'Invalid candidate ID',
+    });
+  }
 
-  // Check whether candidate exists
-  const existingCandidate = await prisma.candidate.findUnique({
-    where: {
-      id: Number(id),
-    },
+  const { fullName, email, phone, passportNo, jobProfile, stage } = req.body || {};
+
+  if ([fullName, email, phone, passportNo, jobProfile, stage].every((v) => v === undefined)) {
+    return res.status(400).json({
+      success: false,
+      message: 'At least one field must be provided',
+    });
+  }
+
+  if (fullName !== undefined && (typeof fullName !== 'string' || !fullName.trim())) {
+    return res.status(400).json({
+      success: false,
+      message: 'Full name must be a non-empty string',
+    });
+  }
+
+  if (stage !== undefined && (typeof stage !== 'string' || !stage.trim())) {
+    return res.status(400).json({
+      success: false,
+      message: 'Stage must be a non-empty string',
+    });
+  }
+
+  const emailError = validateEmail(email);
+  if (emailError) {
+    return res.status(400).json({
+      success: false,
+      message: emailError,
+    });
+  }
+
+  // Only the owning recruiter can update the candidate
+  const existingCandidate = await prisma.candidate.findFirst({
+    where: { id, recruiterId: req.user.userId },
   });
 
   if (!existingCandidate) {
@@ -172,18 +227,24 @@ export const updateCandidate = async (req, res) => {
     });
   }
 
-  // Update candidate
+  const normalizedEmail = email ? email.trim().toLowerCase() : email;
+
+  if (normalizedEmail && (await isEmailTaken(normalizedEmail, id))) {
+    return res.status(409).json({
+      success: false,
+      message: 'A candidate with this email already exists',
+    });
+  }
+
   const candidate = await prisma.candidate.update({
-    where: {
-      id: Number(id),
-    },
+    where: { id },
     data: {
-      fullName,
-      email,
+      fullName: fullName?.trim(),
+      email: normalizedEmail,
       phone,
       passportNo,
       jobProfile,
-      stage,
+      stage: stage?.trim(),
     },
   });
 

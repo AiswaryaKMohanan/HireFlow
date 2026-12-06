@@ -1,16 +1,38 @@
 import prisma from '../config/prisma.js';
 
+const VALID_ROLES = ['admin', 'recruiter'];
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Fields that are safe to return — never include passwordHash
+const USER_SELECT = {
+  id: true,
+  name: true,
+  email: true,
+  role: true,
+  active: true,
+  createdAt: true,
+};
+
+const parseId = (value) => {
+  const id = Number(value);
+  return Number.isInteger(id) && id > 0 ? id : null;
+};
+
+const badRequest = (res, message) => res.status(400).json({ success: false, message });
+
+const notFound = (res) => res.status(404).json({ success: false, message: 'User not found' });
+
+// True when `user` is the only active admin left
+const isLastActiveAdmin = async (user) => {
+  if (user.role !== 'admin' || !user.active) return false;
+  const activeAdmins = await prisma.user.count({ where: { role: 'admin', active: true } });
+  return activeAdmins <= 1;
+};
+
 export const getUsers = async (req, res, next) => {
   try {
     const users = await prisma.user.findMany({
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        active: true,
-        createdAt: true,
-      },
+      select: USER_SELECT,
       orderBy: {
         createdAt: 'desc',
       },
@@ -26,38 +48,17 @@ export const getUsers = async (req, res, next) => {
   }
 };
 
-
 export const getUserById = async (req, res, next) => {
   try {
-    const userId = Number(req.params.id);
-
-    if (!Number.isInteger(userId) || userId <= 0) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid user ID',
-      });
-    }
+    const userId = parseId(req.params.id);
+    if (!userId) return badRequest(res, 'Invalid user ID');
 
     const user = await prisma.user.findUnique({
-      where: {
-        id: userId,
-      },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        active: true,
-        createdAt: true,
-      },
+      where: { id: userId },
+      select: USER_SELECT,
     });
 
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: 'User not found',
-      });
-    }
+    if (!user) return notFound(res);
 
     res.status(200).json({
       success: true,
@@ -68,48 +69,60 @@ export const getUserById = async (req, res, next) => {
   }
 };
 
-
 export const updateUser = async (req, res, next) => {
   try {
-    const userId = Number(req.params.id);
-    const { name, email, role, active } = req.body;
+    const userId = parseId(req.params.id);
+    if (!userId) return badRequest(res, 'Invalid user ID');
 
-    if (!Number.isInteger(userId) || userId <= 0) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid user ID',
-      });
+    const { name, email, role, active } = req.body || {};
+
+    if ([name, email, role, active].every((value) => value === undefined)) {
+      return badRequest(res, 'At least one of name, email, role or active must be provided');
+    }
+
+    if (name !== undefined && (typeof name !== 'string' || !name.trim())) {
+      return badRequest(res, 'Name must be a non-empty string');
+    }
+
+    if (email !== undefined && (typeof email !== 'string' || !EMAIL_REGEX.test(email.trim()))) {
+      return badRequest(res, 'Invalid email address');
+    }
+
+    if (role !== undefined && !VALID_ROLES.includes(role)) {
+      return badRequest(res, 'Invalid role');
+    }
+
+    if (active !== undefined && typeof active !== 'boolean') {
+      return badRequest(res, 'Active must be a boolean');
     }
 
     const existingUser = await prisma.user.findUnique({
       where: { id: userId },
     });
 
-    if (!existingUser) {
-      return res.status(404).json({
-        success: false,
-        message: 'User not found',
-      });
+    if (!existingUser) return notFound(res);
+
+    const isSelf = existingUser.id === req.user.userId;
+    const losesAdmin = role !== undefined && role !== 'admin' && existingUser.role === 'admin';
+    const getsDeactivated = active === false;
+
+    if (isSelf && losesAdmin) {
+      return badRequest(res, 'You cannot remove your own admin privileges');
     }
 
-    if (role && !['admin', 'recruiter'].includes(role)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid role',
-      });
+    if ((losesAdmin || getsDeactivated) && (await isLastActiveAdmin(existingUser))) {
+      return badRequest(res, 'Cannot remove or deactivate the last active admin');
     }
 
     const updatedUser = await prisma.user.update({
       where: { id: userId },
-      data: { name, email, role, active },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        active: true,
-        createdAt: true,
+      data: {
+        name: name?.trim(),
+        email: email?.trim(),
+        role,
+        active,
       },
+      select: USER_SELECT,
     });
 
     res.status(200).json({
@@ -131,36 +144,30 @@ export const updateUser = async (req, res, next) => {
 
 export const deactivateUser = async (req, res, next) => {
   try {
-    const userId = Number(req.params.id);
-
-    if (!Number.isInteger(userId) || userId <= 0) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid user ID',
-      });
-    }
+    const userId = parseId(req.params.id);
+    if (!userId) return badRequest(res, 'Invalid user ID');
 
     const existingUser = await prisma.user.findUnique({
       where: { id: userId },
     });
 
-    if (!existingUser) {
-      return res.status(404).json({
+    if (!existingUser) return notFound(res);
+
+    if (!existingUser.active) {
+      return res.status(409).json({
         success: false,
-        message: 'User not found',
+        message: 'User is already inactive',
       });
+    }
+
+    if (await isLastActiveAdmin(existingUser)) {
+      return badRequest(res, 'Cannot remove or deactivate the last active admin');
     }
 
     const updatedUser = await prisma.user.update({
       where: { id: userId },
       data: { active: false },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        active: true,
-      },
+      select: USER_SELECT,
     });
 
     res.status(200).json({
@@ -173,39 +180,28 @@ export const deactivateUser = async (req, res, next) => {
   }
 };
 
-
 export const activateUser = async (req, res, next) => {
   try {
-    const userId = Number(req.params.id);
-
-    if (!Number.isInteger(userId) || userId <= 0) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid user ID',
-      });
-    }
+    const userId = parseId(req.params.id);
+    if (!userId) return badRequest(res, 'Invalid user ID');
 
     const existingUser = await prisma.user.findUnique({
       where: { id: userId },
     });
 
-    if (!existingUser) {
-      return res.status(404).json({
+    if (!existingUser) return notFound(res);
+
+    if (existingUser.active) {
+      return res.status(409).json({
         success: false,
-        message: 'User not found',
+        message: 'User is already active',
       });
     }
 
     const updatedUser = await prisma.user.update({
       where: { id: userId },
       data: { active: true },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        active: true,
-      },
+      select: USER_SELECT,
     });
 
     res.status(200).json({
