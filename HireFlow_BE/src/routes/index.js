@@ -12,7 +12,6 @@ const router = Router();
 router.get('/health', healthCheck);
 router.get('/posts', getPosts);
 router.post('/posts', createPost);
-router.use('/candidate', candidateRoute);
 router.use('/auth',authRoute);
 router.use('/candidates', authenticateToken, candidateRoute);
 router.use('/jobs', authenticateToken, jobRoutes);
