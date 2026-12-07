@@ -11,8 +11,9 @@ const options = {
     },
     servers: [
       {
-        url: 'http://localhost:5000',
-        description: 'Local development server',
+        // Relative to wherever the docs are served; all routes live under /api
+        url: '/api',
+        description: 'Current server',
       },
     ],
     components: {
