@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  logging: {
+    // Show browser console.log / warn / error in the `npm run dev` terminal
+    browserToTerminal: true,
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
