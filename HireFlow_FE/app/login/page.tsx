@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import { loginUser } from "../../services/authService";
+import { useAuth } from "@/context/authContext";
 
 interface LoginResponse {
   success: boolean;
@@ -27,6 +28,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const { login } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -43,16 +45,13 @@ export default function LoginPage() {
         throw new Error("Invalid login response");
       }
 
-      // Store authentication details
-      localStorage.setItem("token", response.data.token);
-
-      localStorage.setItem(
-        "user",
-        JSON.stringify(response.data.recruiter)
-      );
-
-      // Redirect to dashboard
-      router.push("/dashboard");
+if (response.success && response.data?.token) {
+  login(
+    response.data.token,
+    response.data.recruiter
+  );
+  router.push("/dashboard");
+}
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         setError(
