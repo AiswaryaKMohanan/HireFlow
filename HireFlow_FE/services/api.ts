@@ -7,4 +7,15 @@ const api = axios.create({
   },
 });
 
+// Send the JWT saved at login (see context/authContext.tsx) with every request
+api.interceptors.request.use((config) => {
+  if (typeof window !== "undefined") {
+    const token = localStorage.getItem("token");
+    if (token) {
+      config.headers.set("Authorization", `Bearer ${token}`);
+    }
+  }
+  return config;
+});
+
 export default api;
