@@ -1,5 +1,5 @@
 import prisma from '../config/prisma.js';
-
+import bcrypt from 'bcryptjs';
 const VALID_ROLES = ['admin', 'recruiter'];
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -210,6 +210,82 @@ export const activateUser = async (req, res, next) => {
       data: updatedUser,
     });
   } catch (error) {
+    next(error);
+  }
+};
+
+
+export const createUser = async (req, res, next) => {
+  try {
+    const { name, email, password, role } = req.body ?? {};
+
+    if (!name || !email || !password || !role) {
+      return badRequest(
+        res,
+        'Name, email, password and role are required'
+      );
+    }
+
+    if (typeof name !== 'string' || !name.trim()) {
+      return badRequest(res, 'Name must be a non-empty string');
+    }
+
+    if (
+      typeof email !== 'string' ||
+      !EMAIL_REGEX.test(email.trim())
+    ) {
+      return badRequest(res, 'Invalid email address');
+    }
+
+    if (typeof password !== 'string' || password.length < 8) {
+      return badRequest(
+        res,
+        'Password must be at least 8 characters long'
+      );
+    }
+
+    if (!VALID_ROLES.includes(role)) {
+      return badRequest(res, 'Invalid role');
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const existingUser = await prisma.user.findUnique({
+      where: { email: normalizedEmail },
+    });
+
+    if (existingUser) {
+      return res.status(409).json({
+        success: false,
+        message: 'Email already registered',
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+
+    const newUser = await prisma.user.create({
+      data: {
+        name: name.trim(),
+        email: normalizedEmail,
+        passwordHash,
+        role,
+      },
+      select: USER_SELECT,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: 'User created successfully',
+      data: newUser,
+    });
+  } catch (error) {
+    if (error.code === 'P2002') {
+      return res.status(409).json({
+        success: false,
+        message: 'Email already registered',
+      });
+    }
+
     next(error);
   }
 };

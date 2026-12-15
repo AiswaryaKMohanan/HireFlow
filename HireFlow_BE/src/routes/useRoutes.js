@@ -7,6 +7,7 @@ import {
   updateUser,
   deactivateUser,
   activateUser,
+  createUser
 } from '../controllers/userController.js';
 
 const router = express.Router();
@@ -15,6 +16,7 @@ const router = express.Router();
 router.use(authenticateToken, authorizeRole('admin'));
 
 router.get('/', getUsers);
+router.post('/', createUser);
 router.get('/:id', getUserById);
 router.put('/:id', updateUser);
 router.patch('/:id/deactivate', deactivateUser);
