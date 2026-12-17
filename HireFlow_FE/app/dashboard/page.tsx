@@ -45,6 +45,7 @@ interface RecentApplication {
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
 
   const [stats, setStats] = useState<DashboardStats>({
     totalCandidates: 0,
@@ -64,16 +65,31 @@ export default function DashboardPage() {
   // so this is safe to call from useEffect.
   const loadDashboard = useCallback(
     () =>
-      Promise.all([getCandidates(), getJobs(), getApplications(), getUsers()])
+      Promise.all([
+        getCandidates(),
+        getJobs(),
+        getApplications(),
+        isAdmin ? getUsers() : Promise.resolve(null),
+      ])
         .then(
           ([candidateResponse, jobResponse, applicationResponse, userResponse]) => {
-            const candidates = toList<Candidate>(candidateResponse, "candidates");
+            setError("");
+
+            const candidates = toList<Candidate>(
+              candidateResponse,
+              "candidates"
+            );
+
             const jobs = toList<Job>(jobResponse, "jobs");
+
             const applications = toList<RecentApplication>(
               applicationResponse,
               "applications"
             );
-            const users = toList<User>(userResponse, "users");
+
+            const users = userResponse
+              ? toList<User>(userResponse, "users")
+              : [];
 
             setStats({
               totalCandidates: candidates.length,
@@ -99,17 +115,18 @@ export default function DashboardPage() {
         )
         .catch((err: unknown) => {
           console.error("Dashboard loading error:", err);
-          setError(getErrorMessage(err, "Unable to load dashboard statistics."));
+          setError(
+            getErrorMessage(err, "Unable to load dashboard statistics.")
+          );
         })
         .finally(() => setLoading(false)),
-    []
+    [isAdmin]
   );
 
   useEffect(() => {
     void loadDashboard();
   }, [loadDashboard]);
 
-  // Reload on demand. The first load doesn't need this: loading starts as true.
   const refreshDashboard = async () => {
     setLoading(true);
     setError("");
@@ -138,13 +155,17 @@ export default function DashboardPage() {
       icon: FileText,
       color: "bg-purple-100 text-purple-600",
     },
-    {
-      title: "Recruiters",
-      value: stats.activeRecruiters,
-      description: "Active team members",
-      icon: UserPlus,
-      color: "bg-orange-100 text-orange-600",
-    },
+    ...(isAdmin
+      ? [
+          {
+            title: "Recruiters",
+            value: stats.activeRecruiters,
+            description: "Active team members",
+            icon: UserPlus,
+            color: "bg-orange-100 text-orange-600",
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -153,7 +174,6 @@ export default function DashboardPage() {
         <Sidebar />
 
         <main className="min-w-0 flex-1 p-6 lg:p-8">
-          {/* Header */}
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">
@@ -187,14 +207,12 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* Error */}
           {error && (
             <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
               {error}
             </div>
           )}
 
-          {/* Statistics */}
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
             {statCards.map((stat) => {
               const Icon = stat.icon;
@@ -228,7 +246,6 @@ export default function DashboardPage() {
             })}
           </div>
 
-          {/* Quick Actions */}
           <div className="mt-8">
             <h2 className="mb-4 text-lg font-semibold text-gray-900">
               Quick Actions
@@ -288,7 +305,6 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* Recent Applications */}
           <div className="mt-8 rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
             <div className="mb-5 flex items-center justify-between">
               <div>
@@ -336,7 +352,8 @@ export default function DashboardPage() {
                   >
                     <div>
                       <p className="font-medium text-gray-900">
-                        {application.candidate?.fullName || "Unknown candidate"}
+                        {application.candidate?.fullName ||
+                          "Unknown candidate"}
                       </p>
 
                       <p className="mt-1 text-sm text-gray-500">
@@ -350,7 +367,9 @@ export default function DashboardPage() {
                       </span>
 
                       <span className="text-xs text-gray-500">
-                        {new Date(application.appliedAt).toLocaleDateString()}
+                        {new Date(
+                          application.appliedAt
+                        ).toLocaleDateString()}
                       </span>
                     </div>
                   </div>

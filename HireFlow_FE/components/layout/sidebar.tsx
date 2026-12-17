@@ -12,17 +12,31 @@ import {
   LogOut,
 } from "lucide-react";
 
+import { useAuth } from "../../context/authContext";
+
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Candidates", href: "/candidates", icon: Users },
   { name: "Jobs", href: "/jobs", icon: BriefcaseBusiness },
   { name: "Applications", href: "/applications", icon: FileText },
-  { name: "Users", href: "/users", icon: UserCog },
+  {
+    name: "Users",
+    href: "/users",
+    icon: UserCog,
+    adminOnly: true,
+  },
 ];
 
 export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
+  const { user } = useAuth();
+
+  const isAdmin = user?.role === "admin";
+
+  const visibleNavigation = navigation.filter(
+    (item) => !item.adminOnly || isAdmin
+  );
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -40,7 +54,7 @@ export default function Sidebar() {
       </div>
 
       <nav className="flex-1 space-y-2 p-4">
-        {navigation.map((item) => {
+        {visibleNavigation.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
 
