@@ -69,7 +69,7 @@ function JobFormFields({
           value={values.title}
           onChange={(e) => onChange("title", e.target.value)}
           placeholder="e.g. Frontend Developer"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500"
         />
       </div>
 
@@ -85,7 +85,7 @@ function JobFormFields({
             onChange("description", e.target.value)
           }
           placeholder="Describe the job responsibilities and requirements"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500"
         />
       </div>
 
@@ -99,7 +99,7 @@ function JobFormFields({
             onChange("department", e.target.value)
           }
           placeholder="e.g. Engineering"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500"
         />
       </div>
 
@@ -113,7 +113,7 @@ function JobFormFields({
             onChange("location", e.target.value)
           }
           placeholder="e.g. Dubai, UAE"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500"
         />
       </div>
 
@@ -126,7 +126,7 @@ function JobFormFields({
           onChange={(e) =>
             onChange("employmentType", e.target.value)
           }
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500"
         >
           <option value="">Select type</option>
           {EMPLOYMENT_TYPES.map((type) => (
@@ -150,7 +150,7 @@ function JobFormFields({
             onChange("salaryMin", e.target.value)
           }
           placeholder="e.g. 5000"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500"
         />
       </div>
 
@@ -167,7 +167,7 @@ function JobFormFields({
             onChange("salaryMax", e.target.value)
           }
           placeholder="e.g. 10000"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500"
         />
       </div>
     </div>
@@ -496,14 +496,14 @@ function JobsPage() {
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search jobs..."
-                    className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-500 sm:w-64"
+                    className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm text-gray-900 outline-none focus:border-blue-500 sm:w-64"
                   />
                 </div>
 
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                  className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500"
                 >
                   <option value="all">All statuses</option>
                   {STATUSES.map((status) => (
@@ -577,7 +577,7 @@ function JobsPage() {
                             onChange={(e) =>
                               handleStatusChange(job, e.target.value)
                             }
-                            className="rounded-md border border-gray-200 bg-white px-2 py-1 text-xs capitalize outline-none"
+                            className="rounded-md border border-gray-200 bg-white px-2 py-1 text-xs capitalize text-gray-900 outline-none"
                           >
                             {!STATUSES.includes(job.status) && (
                               <option value={job.status}>

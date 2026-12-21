@@ -192,7 +192,7 @@ export default function ApplicationsPage() {
       case "offered":
         return "bg-emerald-100 text-emerald-700";
       default:
-        return "bg-gray-100 text-gray-700";
+        return "bg-gray-100 text-gray-900";
     }
   };
 
@@ -225,7 +225,7 @@ export default function ApplicationsPage() {
               <button
                 onClick={refreshData}
                 disabled={loading}
-                className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+                className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100"
               >
                 <RefreshCw size={16} />
                 Refresh
@@ -289,14 +289,14 @@ export default function ApplicationsPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search candidate, job or application ID..."
-                className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm outline-none focus:border-blue-500"
+                className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm text-gray-900 outline-none focus:border-blue-500"
               />
             </div>
 
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-blue-500"
+              className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500"
             >
               <option value="all">All statuses</option>
               {STATUSES.map((item) => (
@@ -315,7 +315,7 @@ export default function ApplicationsPage() {
             ) : filteredApplications.length === 0 ? (
               <div className="p-10 text-center">
                 <FileText className="mx-auto mb-3 text-gray-400" size={35} />
-                <p className="font-medium text-gray-700">
+                <p className="font-medium text-gray-900">
                   No applications found
                 </p>
                 <p className="mt-1 text-sm text-gray-500">
@@ -340,7 +340,7 @@ export default function ApplicationsPage() {
                   <tbody className="divide-y divide-gray-100">
                     {filteredApplications.map((application) => (
                       <tr key={application.id} className="hover:bg-gray-50">
-                        <td className="px-5 py-4 font-medium text-gray-700">
+                        <td className="px-5 py-4 font-medium text-gray-900">
                           #{application.id}
                         </td>
 
@@ -436,14 +436,14 @@ export default function ApplicationsPage() {
                   {!editingApplication && (
                     <>
                       <div>
-                        <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                        <label className="mb-1.5 block text-sm font-medium text-gray-900">
                           Candidate *
                         </label>
                         <select
                           required
                           value={candidateId}
                           onChange={(e) => setCandidateId(e.target.value)}
-                          className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+                          className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500"
                         >
                           <option value="">Select candidate</option>
                           {candidates.map((candidate) => (
@@ -458,14 +458,14 @@ export default function ApplicationsPage() {
                       </div>
 
                       <div>
-                        <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                        <label className="mb-1.5 block text-sm font-medium text-gray-900">
                           Job *
                         </label>
                         <select
                           required
                           value={jobId}
                           onChange={(e) => setJobId(e.target.value)}
-                          className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+                          className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500"
                         >
                           <option value="">Select open job</option>
                           {jobs
@@ -481,13 +481,13 @@ export default function ApplicationsPage() {
                   )}
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className="mb-1.5 block text-sm font-medium text-gray-900">
                       Application Status
                     </label>
                     <select
                       value={status}
                       onChange={(e) => setStatus(e.target.value)}
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500"
                     >
                       {STATUSES.map((item) => (
                         <option key={item} value={item}>
@@ -498,7 +498,7 @@ export default function ApplicationsPage() {
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className="mb-1.5 block text-sm font-medium text-gray-900">
                       Notes
                     </label>
                     <textarea
@@ -506,7 +506,7 @@ export default function ApplicationsPage() {
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder="Add application notes..."
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500"
                     />
                   </div>
 
@@ -517,7 +517,7 @@ export default function ApplicationsPage() {
                         setShowModal(false);
                         resetForm();
                       }}
-                      className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                      className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50"
                     >
                       Cancel
                     </button>

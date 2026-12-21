@@ -481,7 +481,7 @@ export default function UsersPage() {
                 )}
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">
+                  <label className="mb-1 block text-sm font-medium text-gray-900">
                     Full Name
                   </label>
                   <input
@@ -492,12 +492,12 @@ export default function UsersPage() {
                       handleFormChange("name", event.target.value)
                     }
                     placeholder="Enter full name"
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">
+                  <label className="mb-1 block text-sm font-medium text-gray-900">
                     Email Address
                   </label>
                   <input
@@ -508,12 +508,12 @@ export default function UsersPage() {
                       handleFormChange("email", event.target.value)
                     }
                     placeholder="Enter email address"
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">
+                  <label className="mb-1 block text-sm font-medium text-gray-900">
                     Password
                   </label>
                   <input
@@ -525,12 +525,12 @@ export default function UsersPage() {
                       handleFormChange("password", event.target.value)
                     }
                     placeholder="Minimum 8 characters"
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">
+                  <label className="mb-1 block text-sm font-medium text-gray-900">
                     User Role
                   </label>
                   <select
@@ -541,7 +541,7 @@ export default function UsersPage() {
                         event.target.value as CreateUserData["role"]
                       )
                     }
-                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   >
                     <option value="recruiter">Recruiter</option>
                     <option value="admin">Administrator</option>
@@ -553,7 +553,7 @@ export default function UsersPage() {
                     type="button"
                     onClick={closeCreateForm}
                     disabled={creating}
-                    className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                    className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-50 disabled:opacity-50"
                   >
                     Cancel
                   </button>
@@ -604,7 +604,7 @@ export default function UsersPage() {
                 )}
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">
+                  <label className="mb-1 block text-sm font-medium text-gray-900">
                     Full Name
                   </label>
                   <input
@@ -617,12 +617,12 @@ export default function UsersPage() {
                         name: event.target.value,
                       }))
                     }
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">
+                  <label className="mb-1 block text-sm font-medium text-gray-900">
                     Email Address
                   </label>
                   <input
@@ -635,12 +635,12 @@ export default function UsersPage() {
                         email: event.target.value,
                       }))
                     }
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">
+                  <label className="mb-1 block text-sm font-medium text-gray-900">
                     User Role
                   </label>
                   <select
@@ -652,7 +652,7 @@ export default function UsersPage() {
                       }))
                     }
                     disabled={editingUser.id === user?.id}
-                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-100"
+                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-100"
                   >
                     <option value="recruiter">Recruiter</option>
                     <option value="admin">Administrator</option>
@@ -670,7 +670,7 @@ export default function UsersPage() {
                     type="button"
                     onClick={closeEditForm}
                     disabled={savingEdit}
-                    className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                    className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-50 disabled:opacity-50"
                   >
                     Cancel
                   </button>
