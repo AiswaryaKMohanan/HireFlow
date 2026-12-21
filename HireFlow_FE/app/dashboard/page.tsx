@@ -190,7 +190,7 @@ export default function DashboardPage() {
               <button
                 onClick={refreshDashboard}
                 disabled={loading}
-                className="flex items-center gap-2 rounded-lg border bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                className="flex items-center gap-2 rounded-lg border bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 disabled:opacity-50"
               >
                 <RefreshCw
                   size={16}
@@ -200,7 +200,7 @@ export default function DashboardPage() {
               </button>
 
               <div className="rounded-lg border bg-white px-4 py-2">
-                <p className="text-sm font-medium text-gray-700">
+                <p className="text-sm font-medium text-gray-900">
                   {user?.role?.toUpperCase()}
                 </p>
               </div>
@@ -335,7 +335,7 @@ export default function DashboardPage() {
                   className="mx-auto text-gray-300"
                 />
 
-                <p className="mt-3 font-medium text-gray-700">
+                <p className="mt-3 font-medium text-gray-900">
                   No applications yet
                 </p>
 

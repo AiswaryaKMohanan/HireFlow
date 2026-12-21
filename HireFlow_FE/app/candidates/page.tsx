@@ -57,7 +57,7 @@ function CandidateFormFields({
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div className="sm:col-span-2">
-        <label className="mb-1 block text-sm font-medium text-gray-700">
+        <label className="mb-1 block text-sm font-medium text-gray-900">
           Full Name *
         </label>
         <input
@@ -67,12 +67,12 @@ function CandidateFormFields({
             onChange("fullName", e.target.value)
           }
           placeholder="Enter full name"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
       </div>
 
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">
+        <label className="mb-1 block text-sm font-medium text-gray-900">
           Email
         </label>
         <input
@@ -82,12 +82,12 @@ function CandidateFormFields({
             onChange("email", e.target.value)
           }
           placeholder="candidate@example.com"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
       </div>
 
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">
+        <label className="mb-1 block text-sm font-medium text-gray-900">
           Phone
         </label>
         <input
@@ -96,12 +96,12 @@ function CandidateFormFields({
             onChange("phone", e.target.value)
           }
           placeholder="Enter phone number"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
       </div>
 
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">
+        <label className="mb-1 block text-sm font-medium text-gray-900">
           Passport Number
         </label>
         <input
@@ -110,12 +110,12 @@ function CandidateFormFields({
             onChange("passportNo", e.target.value)
           }
           placeholder="Enter passport number"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
       </div>
 
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">
+        <label className="mb-1 block text-sm font-medium text-gray-900">
           Job Profile
         </label>
         <input
@@ -124,7 +124,7 @@ function CandidateFormFields({
             onChange("jobProfile", e.target.value)
           }
           placeholder="e.g. Frontend Developer"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
       </div>
     </div>
@@ -350,7 +350,7 @@ function CandidatesPage() {
             <div className="flex gap-2">
               <button
                 onClick={() => void refreshCandidates()}
-                className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+                className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100"
               >
                 <RefreshCw size={16} />
                 Refresh
@@ -420,7 +420,7 @@ function CandidatesPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search candidates..."
-                  className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-500"
+                  className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm text-gray-900 outline-none focus:border-blue-500"
                 />
               </div>
             </div>
@@ -432,7 +432,7 @@ function CandidatesPage() {
             ) : filteredCandidates.length === 0 ? (
               <div className="p-10 text-center">
                 <Users className="mx-auto mb-3 text-gray-300" size={36} />
-                <p className="font-medium text-gray-700">
+                <p className="font-medium text-gray-900">
                   No candidates found
                 </p>
                 <p className="mt-1 text-sm text-gray-500">
@@ -479,7 +479,7 @@ function CandidatesPage() {
                             onChange={(e) =>
                               handleStageChange(candidate, e.target.value)
                             }
-                            className="rounded-md border border-gray-200 bg-white px-2 py-1 text-xs capitalize outline-none"
+                            className="rounded-md border border-gray-200 bg-white px-2 py-1 text-xs capitalize text-gray-900 outline-none"
                           >
                             {!STAGES.includes(candidate.stage) && (
                               <option value={candidate.stage}>
