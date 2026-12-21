@@ -30,7 +30,7 @@ const navigation = [
 export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
 
   const isAdmin = user?.role === "admin";
 
@@ -39,8 +39,7 @@ export default function Sidebar() {
   );
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    logout();
     router.push("/login");
   };
 
